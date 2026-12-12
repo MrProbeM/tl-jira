@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>TL Jira — Truck Lagbe Project Boards</title>
+<style>
+  :root{
+    --bg:#F4F5F7; --bg-soft:#EBECF0; --surface:#FFFFFF; --surface-2:#FAFBFC;
+    --ink:#172B4D; --ink-2:#42526E; --ink-3:#6B778C;
+    --line:#DFE1E6; --line-strong:#C1C7D0;
+    --blue:#0052CC; --blue-dark:#0747A6; --blue-soft:#DEEBFF;
+    --green:#00875A; --green-soft:#E3FCEF;
+    --red:#DE350B; --red-soft:#FFEBE6;
+    --amber:#FF991F; --amber-soft:#FFFAE6;
+    --teal:#00B8D9; --purple:#6554C0;
+    --nav-bg:#0747A6; --nav-ink:#FFFFFF; --nav-soft:rgba(255,255,255,.16);
+    --shadow:0 8px 28px rgba(9,30,66,.22);
+    --radius:6px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1D2125; --bg-soft:#22272B; --surface:#22272B; --surface-2:#282E33;
+      --ink:#C7D1DB; --ink-2:#9FADBC; --ink-3:#738496;
+      --line:#2C333A; --line-strong:#454F59;
+      --blue:#579DFF; --blue-dark:#85B8FF; --blue-soft:#09326B;
+      --green:#4BCE97; --green-soft:#164B35;
+      --red:#F87462; --red-soft:#5D1F1A;
+      --amber:#F5CD47; --amber-soft:#533F04;
+      --teal:#60C6D2; --purple:#9F8FEF;
+      --nav-bg:#1C2B41; --nav-ink:#C7D1DB; --nav-soft:rgba(255,255,255,.10);
+      --shadow:0 8px 28px rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,[role="button"],select,input,summary{font:inherit}
+  button,select,input[type="text"],input[type="search"],input[type="number"],textarea{min-height:36px}
+  button{cursor:pointer}
+  a{color:var(--blue)}
+  :focus-visible{outline:2px solid var(--blue); outline-offset:1px; border-radius:3px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:10px;
+    background:var(--nav-bg); color:var(--nav-ink); padding:0 14px; height:52px;
+  }
+  .brand{display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px; white-space:nowrap}
+  .brand .mark{
+    width:28px;height:28px;border-radius:6px;background:#FF5630;color:#fff;
+    display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:.02em;
+  }
+  .brand small{display:block;font-weight:500;font-size:10.5px;opacity:.75;line-height:1.1}
+  .topbar .spacer{flex:1}
+  .topsearch{display:flex;align-items:center;gap:6px;background:var(--nav-soft);border-radius:5px;padding:0 8px;min-height:36px}
+  .topsearch input{background:transparent;border:0;color:inherit;width:170px;min-height:34px}
+  .topsearch input::placeholder{color:inherit;opacity:.65}
+  .topsearch input:focus{outline:none}
+  .acting{display:flex;align-items:center;gap:7px;font-size:12.5px;white-space:nowrap}
+  .acting select{background:var(--nav-soft);color:inherit;border:1px solid transparent;border-radius:5px;padding:0 6px;max-width:170px}
+  .acting select option{color:#172B4D}
+  .btn{
+    border:1px solid var(--line-strong); background:var(--surface); color:var(--ink);
+    border-radius:5px; padding:0 13px; font-weight:600; font-size:13.5px;
+    display:inline-flex; align-items:center; gap:6px; justify-content:center;
+  }
+  .btn:hover{background:var(--bg-soft)}
+  .btn.primary{background:var(--blue); border-color:var(--blue); color:#fff}
+  .btn.primary:hover{background:var(--blue-dark)}
+  @media (prefers-color-scheme: dark){ .btn.primary{color:#1D2125} .btn.primary:hover{color:#1D2125} }
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.small{min-height:30px;padding:0 9px;font-size:12.5px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .topbar .btn.create{background:#FF5630;border-color:#FF5630;color:#fff}
+  .avatar{
+    width:26px;height:26px;border-radius:50%;background:var(--purple);color:#fff;flex:none;
+    display:inline-grid;place-items:center;font-size:10.5px;font-weight:700;
+  }
+  .avatar.lg{width:34px;height:34px;font-size:13px}
+
+  /* ---------- Layout ---------- */
+  .shell{display:flex; align-items:stretch; min-height:calc(100vh - 52px)}
+  .sidebar{
+    width:224px; flex:none; background:var(--surface); border-right:1px solid var(--line);
+    padding:14px 10px 20px; position:sticky; top:52px; height:calc(100vh - 52px); overflow:auto;
+  }
+  .proj-switch{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .proj-btn{
+    display:flex;align-items:center;gap:9px;text-align:left;width:100%;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:8px 10px;color:var(--ink);
+  }
+  .proj-btn.active{border-color:var(--blue);background:var(--blue-soft)}
+  .proj-btn .pk{font-weight:800;font-size:12px;background:var(--blue);color:#fff;border-radius:4px;padding:2px 6px}
+  @media (prefers-color-scheme: dark){ .proj-btn .pk{color:#1D2125} }
+  .proj-btn .pt{font-size:11px;color:var(--ink-3);display:block}
+  .proj-btn .pn{font-weight:600;font-size:13px;display:block}
+  .navlabel{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:14px 8px 6px}
+  .navitem{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;
+    color:var(--ink-2);border-radius:5px;padding:0 10px;font-weight:500;min-height:38px;
+  }
+  .navitem svg{flex:none}
+  .navitem:hover{background:var(--bg-soft);color:var(--ink)}
+  .navitem.active{background:var(--blue-soft);color:var(--blue);font-weight:700}
+  .navitem .count{margin-left:auto;background:var(--bg-soft);border-radius:10px;font-size:11px;padding:1px 7px;font-weight:700;color:var(--ink-2)}
+  .navitem.active .count{background:var(--surface)}
+  .side-note{margin:16px 8px 0;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:10px}
+  main{flex:1;min-width:0;padding:20px 22px 60px}
+  .view{display:none}
+  .view.active{display:block}
+  .pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-bottom:14px}
+  .pagehead h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}
+  .pagehead .sub{color:var(--ink-3);font-size:13px;width:100%}
+  .crumb{font-size:12.5px;color:var(--ink-3)}
+  .crumb b{color:var(--ink-2);font-weight:600}
+
+  /* ---------- Board ---------- */
+  .board-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .board-tools .grow{flex:1}
+  .chip-toggle{display:inline-flex;background:var(--bg-soft);border-radius:5px;padding:2px}
+  .chip-toggle button{border:0;background:transparent;border-radius:4px;padding:0 10px;min-height:30px;font-weight:600;color:var(--ink-2);font-size:12.5px}
+  .chip-toggle button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(9,30,66,.2)}
+  .filter-input{background:var(--surface);border:1px solid var(--line-strong);border-radius:5px;padding:0 10px;min-width:190px;color:var(--ink)}
+  select.sel{background:var(--surface);border:1px solid var(--line-strong);border-radius:5px;padding:0 8px;color:var(--ink)}
+  .board{display:grid;gap:10px;align-items:start}
+  .board.cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .col{background:var(--bg-soft);border-radius:8px;padding:8px;min-height:120px}
+  @media (prefers-color-scheme: dark){ .col{background:var(--surface-2)} }
+  .col.drag-over{outline:2px dashed var(--blue);outline-offset:-4px}
+  .col-head{display:flex;align-items:center;gap:6px;padding:2px 4px 8px}
+  .col-head .ct{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  .col-head .cc{font-size:11.5px;color:var(--ink-3);font-weight:700}
+  .col-head .wip{margin-left:auto;font-size:10.5px;color:var(--ink-3)}
+  .lane-label{
+    grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;
+    margin:8px 2px 0;color:var(--ink);
+  }
+  .lane-label .tag{font-size:10.5px;font-weight:700;border-radius:3px;padding:2px 6px;letter-spacing:.04em}
+  .tag.expedite{background:var(--red);color:#fff}
+  .tag.normal{background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line-strong)}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:6px;
+    padding:9px 10px;margin-bottom:8px;cursor:grab;box-shadow:0 1px 2px rgba(9,30,66,.08);
+  }
+  .card:hover{border-color:var(--line-strong)}
+  .card.dragging{opacity:.45}
+  .card .ttl{font-size:13.5px;font-weight:500;margin:0 0 7px;color:var(--ink)}
+  .card .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .type-ic{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;color:#fff;font-size:9px;font-weight:800;flex:none}
+  .t-Story{background:var(--green)} .t-Bug{background:var(--red)} .t-Task{background:var(--blue)}
+  .t-Epic{background:var(--purple)} .t-Sub-task{background:var(--teal)}
+  .key{font-size:12px;color:var(--ink-3);font-weight:600}
+  .key.done{text-decoration:line-through}
+  .pts{background:var(--bg-soft);border-radius:9px;font-size:11px;font-weight:700;padding:0 7px;color:var(--ink-2)}
+  .prio{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700}
+  .prio.Highest,.prio.High{color:var(--red)} .prio.Medium{color:#E36F0B} .prio.Low,.prio.Lowest{color:var(--ink-3)}
+  @media (prefers-color-scheme: dark){ .prio.Medium{color:var(--amber)} }
+  .card .foot{display:flex;align-items:center;gap:6px;margin-top:7px}
+  .card .foot .avatar{margin-left:auto}
+  .lbl{font-size:10.5px;background:var(--blue-soft);color:var(--blue);border-radius:3px;padding:1px 5px;font-weight:600}
+  .subcount{font-size:11px;color:var(--ink-3)}
+  .add-card{width:100%;border:0;background:transparent;color:var(--ink-2);font-weight:600;border-radius:5px;text-align:left;padding:0 8px}
+  .add-card:hover{background:var(--bg-soft);color:var(--ink)}
+  .empty-col{font-size:12px;color:var(--ink-3);padding:4px;text-align:center}
+
+  /* ---------- Panels / tables ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+  .panel h2{font-size:16px;margin:0 0 4px}
+  .panel h3{font-size:14px;margin:0 0 8px}
+  .panel .hint{color:var(--ink-3);font-size:12.5px}
+  .grid-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .stat .n{font-size:26px;font-weight:800;line-height:1.1}
+  .stat .l{color:var(--ink-3);font-size:12.5px;font-weight:600}
+  .stat .d{font-size:12px;margin-top:3px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:8px 10px;border-bottom:2px solid var(--line)}
+  table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.tbl tr:hover td{background:var(--surface-2)}
+  .status-pill{display:inline-block;font-size:11px;font-weight:700;border-radius:3px;padding:2px 7px;white-space:nowrap}
+  .st-todo{background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line-strong)}
+  .st-prog{background:var(--blue-soft);color:var(--blue)}
+  .st-done{background:var(--green-soft);color:var(--green)}
+  .role-pill{font-size:11px;font-weight:700;border-radius:3px;padding:2px 7px}
+  .role-admin{background:var(--amber-soft);color:#974F0C}
+  @media (prefers-color-scheme: dark){ .role-admin{color:var(--amber)} }
+  .role-member{background:var(--bg-soft);color:var(--ink-2)}
+  .progress{height:8px;background:var(--bg-soft);border-radius:4px;overflow:hidden}
+  .progress>i{display:block;height:100%;background:var(--green)}
+  .activity{list-style:none;margin:0;padding:0}
+  .activity li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .activity li:last-child{border-bottom:0}
+  .activity .when{color:var(--ink-3);font-size:12px;white-space:nowrap;margin-left:auto}
+
+  /* ---------- Sprint / backlog ---------- */
+  .sprint-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  .sprint-head .dates{color:var(--ink-3);font-size:13px}
+  .badge-active{background:var(--green-soft);color:var(--green);font-size:11px;font-weight:800;border-radius:3px;padding:2px 8px;letter-spacing:.04em}
+  .badge-plan{background:var(--bg-soft);color:var(--ink-2);font-size:11px;font-weight:800;border-radius:3px;padding:2px 8px;border:1px solid var(--line-strong)}
+  .issue-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);margin-bottom:6px;cursor:pointer;flex-wrap:wrap}
+  .issue-row:hover{border-color:var(--line-strong)}
+  .issue-row .ttl{font-weight:500;flex:1;min-width:140px}
+  .issue-row .avatar{margin-left:2px}
+
+  /* ---------- Search ---------- */
+  .jql-bar{display:flex;gap:8px;flex-wrap:wrap}
+  .jql-bar input{flex:1;min-width:220px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--surface);border:1px solid var(--line-strong);border-radius:5px;padding:0 12px;color:var(--ink)}
+  .jql-examples{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .jql-examples button{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;font-size:12px;padding:0 10px;min-height:28px;font-family:ui-monospace,Menlo,monospace;color:var(--ink-2)}
+  .jql-error{background:var(--red-soft);color:var(--red);border-radius:5px;padding:9px 12px;font-size:13px;margin-top:10px;display:none}
+
+  /* ---------- Automation ---------- */
+  .rule{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+  .rule:last-child{border-bottom:0}
+  .rule .rt{font-weight:700}
+  .rule .rd{color:var(--ink-2);font-size:13px}
+  .rule .rd code{background:var(--bg-soft);border-radius:3px;padding:0 5px;font-size:12px}
+  .switch{position:relative;width:44px;height:24px;flex:none;margin-left:auto}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;background:var(--line-strong);border-radius:12px;transition:.15s;pointer-events:none}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+  .switch input:checked + .track{background:var(--green)}
+  .switch input:checked + .track::after{left:23px}
+  .switch input:focus-visible + .track{outline:2px solid var(--blue);outline-offset:2px}
+
+  /* ---------- Settings ---------- */
+  .tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{border:0;background:transparent;padding:0 13px;min-height:38px;font-weight:600;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-2px}
+  .tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+  .tabpane{display:none}.tabpane.on{display:block}
+  .lock-note{background:var(--amber-soft);border-radius:6px;padding:10px 13px;font-size:13px;margin-bottom:12px}
+  .wf-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .wf-step{background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:12.5px;border-radius:5px;padding:7px 11px}
+  .wf-arrow{color:var(--ink-3);font-weight:700}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:5px;padding:0 10px;color:var(--ink)}
+  .field textarea{padding:8px 10px;min-height:74px;resize:vertical}
+  .field .fh{font-size:12px;color:var(--ink-3);margin-top:3px}
+
+  /* ---------- Modal / drawer ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(9,30,66,.5);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:26px 12px;overflow:auto}
+  .overlay.open{display:flex}
+  .modal{background:var(--surface);border-radius:10px;box-shadow:var(--shadow);width:100%;max-width:560px;padding:20px}
+  .modal h2{margin:0 0 14px;font-size:18px}
+  .drawer-wrap{position:fixed;inset:0;z-index:95;display:none}
+  .drawer-wrap.open{display:block}
+  .drawer-wrap .scrim{position:absolute;inset:0;background:rgba(9,30,66,.5)}
+  .drawer{
+    position:absolute;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);
+    box-shadow:var(--shadow);overflow:auto;padding:20px 22px 40px;
+  }
+  .drawer h2{font-size:19px;margin:6px 0 4px;line-height:1.3}
+  .drawer .dgrid{display:grid;grid-template-columns:1fr 200px;gap:20px;margin-top:14px}
+  .drawer .sidebox{border:1px solid var(--line);border-radius:8px;padding:12px}
+  .drawer .sidebox .field:last-child{margin-bottom:0}
+  .comment{border-top:1px solid var(--line);padding:10px 0}
+  .comment .ch{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-3);margin-bottom:3px}
+  .subtask-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;font-size:13px;cursor:pointer;background:var(--surface)}
+  .subtask-row:hover{border-color:var(--line-strong)}
+  .modal .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:120;
+    background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:7px;font-size:13.5px;font-weight:600;
+    opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center;box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg-soft);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+
+  footer.foot{padding:18px 22px 30px;color:var(--ink-3);font-size:12.5px;border-top:1px solid var(--line);background:var(--surface)}
+  footer.foot a{font-weight:600}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1100px){ .board.cols-6{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:820px){
+    .shell{flex-direction:column}
+    .sidebar{width:100%;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}
+    .proj-switch{flex-direction:row}
+    .proj-switch .proj-btn{flex:1}
+    .navrow{display:flex;flex-wrap:wrap;gap:2px}
+    .navlabel{display:none}
+    .side-note{display:none}
+    main{padding:14px 12px 50px}
+    .grid-stats{grid-template-columns:1fr 1fr}
+    .two-col{grid-template-columns:1fr}
+    .board.cols-6{grid-template-columns:1fr}
+    .drawer .dgrid{grid-template-columns:1fr}
+    .topsearch{display:none}
+    .acting span.lbl-acting{display:none}
+    .brand small{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="mark">TL</span><span>TL Jira<small>Truck Lagbe</small></span></div>
+  <div class="spacer"></div>
+  <label class="topsearch" aria-label="Quick search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    <input id="quickSearch" type="search" placeholder="Search issues…" />
+  </label>
+  <div class="acting">
+    <span class="lbl-acting">Acting as</span>
+    <select id="actingAs" aria-label="Acting as member"></select>
+  </div>
+  <button class="btn create" id="btnCreateTop">Create</button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="proj-switch" id="projSwitch"></div>
+    <div class="navlabel">Plan</div>
+    <div class="navrow" id="mainNav">
+      <button class="navitem" data-view="dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+      <button class="navitem" data-view="board"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="5" height="13" rx="1"/></svg>Board<span class="count" id="navBoardCount"></span></button>
+      <button class="navitem" data-view="backlog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>Backlog<span class="count" id="navBacklogCount"></span></button>
+      <button class="navitem" data-view="sprints" id="navSprints"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>Sprints</button>
+    </div>
+    <div class="navlabel">Track</div>
+    <div class="navrow">
+      <button class="navitem" data-view="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Search / JQL</button>
+      <button class="navitem" data-view="reports"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+      <button class="navitem" data-view="automation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>Automation</button>
+      <button class="navitem" data-view="settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.06-.4.1-.8.1-1.2z"/></svg>Project settings</button>
+    </div>
+    <p class="side-note" id="sideRoleNote"></p>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <div class="pagehead"><h1>Dashboard</h1><div class="sub" id="dashSub"></div></div>
+      <div class="grid-stats" id="dashStats"></div>
+      <div class="two-col">
+        <div class="panel"><h2>Assigned to me</h2><p class="hint" id="myIssuesHint"></p><div id="myIssues"></div></div>
+        <div class="panel"><h2>Recent activity</h2><ul class="activity" id="activityFeed"></ul></div>
+      </div>
+      <div class="panel"><h2>Projects</h2><div id="dashProjects"></div></div>
+    </section>
+
+    <!-- BOARD -->
+    <section class="view" id="view-board">
+      <div class="crumb" id="boardCrumb"></div>
+      <div class="pagehead"><h1 id="boardTitle"></h1><div class="sub" id="boardSub"></div></div>
+      <div class="board-tools">
+        <input class="filter-input" id="boardFilter" type="search" placeholder="Filter cards…" aria-label="Filter cards" />
+        <select class="sel" id="boardAssignee" aria-label="Filter by assignee"><option value="">All assignees</option></select>
+        <div class="grow"></div>
+        <span class="hint" id="groupLabel" style="color:var(--ink-3);font-size:12.5px"></span>
+        <div class="chip-toggle" id="groupToggle" role="group" aria-label="Board grouping"></div>
+      </div>
+      <div class="board cols-6" id="boardEl"></div>
+      <p style="color:var(--ink-3);font-size:12.5px">Drag a card to another column to change its status — or open the card and change <b>Status</b> there. Both work on phone and desktop.</p>
+    </section>
+
+    <!-- BACKLOG -->
+    <section class="view" id="view-backlog">
+      <div class="pagehead"><h1 id="backlogTitle">Backlog</h1><div class="sub" id="backlogSub"></div></div>
+      <div id="backlogSprintBox"></div>
+      <div class="panel"><h3>Backlog</h3><p class="hint">Issues not in any sprint. Use <b>To sprint</b> to plan them into the current sprint.</p><div id="backlogList"></div></div>
+    </section>
+
+    <!-- SPRINTS -->
+    <section class="view" id="view-sprints">
+      <div class="pagehead"><h1>Sprints</h1><div class="sub">Create, choose, edit and complete sprints. A sprint cannot be completed while its issues still have open sub-tasks.</div></div>
+      <div id="sprintList"></div>
+      <div class="panel">
+        <h3>Create a sprint</h3>
+        <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="field"><label for="nsName">Name</label><input id="nsName" type="text" placeholder="e.g. Sprint 135" /></div>
+          <div class="field"><label for="nsGoal">Goal</label><input id="nsGoal" type="text" placeholder="Sprint goal" /></div>
+          <div class="field"><label for="nsStart">Start date</label><input id="nsStart" type="date" /></div>
+          <div class="field"><label for="nsEnd">End date</label><input id="nsEnd" type="date" /></div>
+        </div>
+        <button class="btn primary" id="btnNewSprint">Create sprint</button>
+        <p class="hint" id="sprintCreateHint"></p>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="view" id="view-search">
+      <div class="pagehead"><h1>Search issues</h1><div class="sub">Free text, or JQL such as <span class="kbd">project = TD AND status = "In Progress"</span>. Fields: project, status, priority, type, assignee, sprint, label. Operators: =, !=, ~ (contains), AND, OR.</div></div>
+      <div class="panel">
+        <div class="jql-bar">
+          <input id="jqlInput" type="text" placeholder='project = TD AND priority = Highest' aria-label="JQL query" />
+          <button class="btn primary" id="btnJql">Search</button>
+          <button class="btn" id="btnJqlClear">Clear</button>
+        </div>
+        <div class="jql-examples" id="jqlExamples"></div>
+        <div class="jql-error" id="jqlError"></div>
+      </div>
+      <div class="panel"><h3 id="searchCount">Results</h3><div id="searchResults"></div></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="view-reports">
+      <div class="pagehead"><h1>Reports</h1><div class="sub" id="reportSub"></div></div>
+      <div class="two-col">
+        <div class="panel"><h2>Issues by status</h2><div id="chartStatus"></div></div>
+        <div class="panel"><h2>Issues by priority</h2><div id="chartPriority"></div></div>
+      </div>
+      <div class="panel"><h2 id="burnTitle">Sprint burndown</h2><p class="hint" id="burnHint"></p><div id="chartBurn"></div></div>
+      <div class="panel"><h2>Issue types</h2><div id="typeTable"></div></div>
+    </section>
+
+    <!-- AUTOMATION -->
+    <section class="view" id="view-automation">
+      <div class="pagehead"><h1>Automation</h1><div class="sub">Rules run when issues change on the board. Toggle a rule to enable or disable it, and use <b>Run now</b> to apply it to the current project.</div></div>
+      <div class="panel"><div id="ruleList"></div></div>
+      <div class="panel"><h2>Automation log</h2><ul class="activity" id="autoLog"><li style="color:var(--ink-3)">No rule runs yet this session.</li></ul></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="pagehead"><h1 id="settingsTitle">Project settings</h1><div class="sub" id="settingsSub"></div></div>
+      <div id="settingsLock"></div>
+      <div class="tabs" id="settingsTabs">
+        <button data-tab="details" class="on">Details</button>
+        <button data-tab="columns">Board columns</button>
+        <button data-tab="people">People &amp; roles</button>
+        <button data-tab="workflow">Workflow</button>
+      </div>
+      <div class="tabpane on" id="tab-details"></div>
+      <div class="tabpane" id="tab-columns"></div>
+      <div class="tabpane" id="tab-people"></div>
+      <div class="tabpane" id="tab-workflow"></div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  TL Jira — Truck Lagbe's project tracker, modelled on the PRD (Kanban, board 35) and TD (Scrum, board 34) boards.
+  Static copy for <a href="https://yeasinahammed.com/jira/" target="_blank" rel="noopener">yeasinahammed.com/jira/</a> — work done here stays in this browser session and is not shared with the team.
+</footer>
+
+<!-- Create issue modal -->
+<div class="overlay" id="createOverlay" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+  <div class="modal">
+    <h2 id="createTitle">Create issue</h2>
+    <div class="row2">
+      <div class="field"><label for="ciProject">Project</label><select id="ciProject"></select></div>
+      <div class="field"><label for="ciType">Issue type</label><select id="ciType"><option>Story</option><option>Task</option><option>Bug</option><option>Epic</option><option>Sub-task</option></select></div>
+    </div>
+    <div class="field" id="ciParentWrap" style="display:none"><label for="ciParent">Parent issue</label><select id="ciParent"></select></div>
+    <div class="field"><label for="ciTitle">Summary *</label><input id="ciTitle" type="text" placeholder="What needs to be done?" /></div>
+    <div class="field"><label for="ciDesc">Description</label><textarea id="ciDesc" placeholder="Details, acceptance criteria, links…"></textarea></div>
+    <div class="row2">
+      <div class="field"><label for="ciAssignee">Assignee</label><select id="ciAssignee"></select></div>
+      <div class="field"><label for="ciPriority">Priority</label><select id="ciPriority"><option>Highest</option><option>High</option><option selected>Medium</option><option>Low</option><option>Lowest</option></select></div>
+      <div class="field"><label for="ciStatus">Status</label><select id="ciStatus"></select></div>
+      <div class="field"><label for="ciPoints">Story points</label><input id="ciPoints" type="number" min="0" max="100" value="3" /></div>
+      <div class="field"><label for="ciSprint">Sprint</label><select id="ciSprint"></select></div>
+      <div class="field"><label for="ciLabel">Label</label><input id="ciLabel" type="text" placeholder="e.g. payments" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="btnCreateCancel">Cancel</button>
+      <button class="btn primary" id="btnCreateSave">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Issue drawer -->
+<div class="drawer-wrap" id="drawerWrap">
+  <div class="scrim" id="drawerScrim"></div>
+  <div class="drawer" role="dialog" aria-modal="true" id="drawerEl"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= Data ================= */
+var PEOPLE = [
+  { id:"yeasin",  name:"Yeasin Ahammed",      initials:"YA" },
+  { id:"nazia",   name:"Nazia Hasin",         initials:"NH" },
+  { id:"masudul", name:"Md. Masudul Haque",   initials:"MH" },
+  { id:"arif",    name:"Arif Chowdhury",      initials:"AC" },
+  { id:"tanvir",  name:"Tanvir Hasan",        initials:"TH" },
+  { id:"farhana", name:"Farhana Rahman",      initials:"FR" }
+];
+var PROJECTS = {
+  PRD:{ key:"PRD", name:"Product", full:"Product Board", boardNo:35, type:"Kanban",
+        lead:"yeasin", groupMode:"expedite",
+        columns:["To Do","In Progress","In Design","Ready for Brief","In Development","Done"],
+        admins:["yeasin","nazia","masudul"],
+        desc:"Product discovery and delivery pipeline — no sprints, continuous Kanban flow with an Expedite lane for Highest-priority work." },
+  TD:{ key:"TD", name:"Development", full:"Development Board", boardNo:34, type:"Scrum",
+       lead:"masudul", groupMode:"subtask",
+       columns:["To Do","In Progress","IN CODE REVIEW","READY FOR QA","IN QA","Done"],
+       admins:["masudul"],
+       desc:"Engineering delivery board — two-week Scrum sprints, grouped by sub-task." }
+};
+var SPRINTS = [
+  { id:"s134", project:"TD", name:"Sprint 134", goal:"Route lock implementation", start:"2026-10-01", end:"2026-10-15", state:"active" },
+  { id:"s133", project:"TD", name:"Sprint 133", goal:"Trip challan stability", start:"2026-09-17", end:"2026-09-30", state:"closed" }
+];
+var seq = { PRD:118, TD:3125 };
+var ISSUES = [
+  /* PRD — Kanban */
+  { key:"PRD-103", project:"PRD", type:"Story", title:"AI-Mohajaan — Bangla AI assistant for truck owners", status:"In Progress", priority:"Highest", assignee:"yeasin", reporter:"nazia", points:8, sprint:null, labels:["ai","owner-app"], parent:null, desc:"Self-initiated assistant inside Truck Lagbe that answers truck owners' business and financial questions (payments, challan, trips, earnings) from their own data.", comments:[{by:"nazia",when:"2h ago",text:"Scope locked to owner data only for v1 — no general chat."}] },
+  { key:"PRD-104", project:"PRD", type:"Bug", title:"Promo code YOURVOICE not applying on some survey completions", status:"In Development", priority:"Highest", assignee:"masudul", reporter:"yeasin", points:3, sprint:null, labels:["survey","promo"], parent:null, desc:"Survey thank-you shows the 999 Taka code YOURVOICE, but redemption fails for a share of respondents. Check the response sheet mapping before changing the code.", comments:[] },
+  { key:"PRD-101", project:"PRD", type:"Story", title:"Shipper App — PIN & biometric login", status:"In Design", priority:"High", assignee:"yeasin", reporter:"yeasin", points:8, sprint:null, labels:["shipper-app","auth"], parent:null, desc:"10 flows: set PIN, regular login (PIN + biometric), forget PIN, settings. 5-digit PIN, 4-digit OTP with 20-second resend, Face ID / Touch ID prompts.", comments:[{by:"yeasin",when:"1d ago",text:"FigJam walkthrough shared with developers — 6 screens in order from Splash to Home."}] },
+  { key:"PRD-106", project:"PRD", type:"Epic", title:"Payments — wallet, QR, credit & settlement", status:"In Progress", priority:"High", assignee:"nazia", reporter:"yeasin", points:13, sprint:null, labels:["payments"], parent:null, desc:"Umbrella epic for the payments roadmap across shipper and owner apps.", comments:[] },
+  { key:"PRD-105", project:"PRD", type:"Task", title:"Survey Q11 vs Q12 validity check on response sheet", status:"Ready for Brief", priority:"Medium", assignee:"yeasin", reporter:"yeasin", points:2, sprint:null, labels:["survey"], parent:null, desc:"The live sheet has two Q12 columns (O = new question, P = old data). The validity check must read both columns.", comments:[] },
+  { key:"PRD-102", project:"PRD", type:"Task", title:"Merchant Pulse — scoring model review with sliders", status:"To Do", priority:"Medium", assignee:"nazia", reporter:"yeasin", points:5, sprint:null, labels:["merchant-pulse"], parent:null, desc:"Review the 10-question Bangla/English survey scoring before the next merchant financing cohort.", comments:[] },
+  { key:"PRD-108", project:"PRD", type:"Story", title:"TL Alice — ticket + inbox for WhatsApp & Messenger", status:"To Do", priority:"High", assignee:"yeasin", reporter:"yeasin", points:8, sprint:null, labels:["support","tl-alice"], parent:null, desc:"Truck Lagbe's own support inbox: tickets plus WhatsApp/Messenger channels, webhooks and API. Ticket data source is Data Lab 'TruckLagbe Ticketing'.", comments:[] },
+  { key:"PRD-107", project:"PRD", type:"Story", title:"Driver payout settlement report", status:"Done", priority:"Medium", assignee:"masudul", reporter:"nazia", points:5, sprint:null, labels:["payments","settlement"], parent:null, desc:"Weekly settlement report shipped to finance.", comments:[] },
+  { key:"PRD-109", project:"PRD", type:"Task", title:"Credit scoring for undocumented workers — field notes write-up", status:"In Design", priority:"Medium", assignee:"nazia", reporter:"yeasin", points:3, sprint:null, labels:["credit"], parent:null, desc:"Turn dokan and garment-factory field visit notes into the scoring brief.", comments:[] },
+  /* TD — Scrum, Sprint 134 */
+  { key:"TD-3087", project:"TD", type:"Story", title:"Route lock — lock route after trip confirmation", status:"In Progress", priority:"Highest", assignee:"arif", reporter:"yeasin", points:8, sprint:"s134", labels:["route-lock"], parent:null, desc:"Core Sprint 134 story. Route becomes immutable once the trip is confirmed; changes need a supervisor override.", comments:[{by:"arif",when:"3h ago",text:"Lock service is up; override flow still open — see sub-tasks."}] },
+  { key:"TD-3088", project:"TD", type:"Sub-task", title:"Route lock service + DB flag", status:"Done", priority:"High", assignee:"arif", reporter:"arif", points:3, sprint:"s134", labels:["route-lock"], parent:"TD-3087", desc:"", comments:[] },
+  { key:"TD-3089", project:"TD", type:"Sub-task", title:"Supervisor override flow for locked routes", status:"In Progress", priority:"Highest", assignee:"arif", reporter:"yeasin", points:3, sprint:"s134", labels:["route-lock"], parent:"TD-3087", desc:"Open sub-task — blocks Sprint 134 completion.", comments:[] },
+  { key:"TD-2988", project:"TD", type:"Task", title:"Route lock API — reject edits on locked routes", status:"IN QA", priority:"High", assignee:"tanvir", reporter:"yeasin", points:5, sprint:"s134", labels:["route-lock","api"], parent:null, desc:"API must return 409 for any edit against a locked route.", comments:[] },
+  { key:"TD-2989", project:"TD", type:"Sub-task", title:"API contract tests for locked-route edits", status:"To Do", priority:"High", assignee:"tanvir", reporter:"tanvir", points:2, sprint:"s134", labels:["route-lock","api"], parent:"TD-2988", desc:"Open sub-task — blocks Sprint 134 completion.", comments:[] },
+  { key:"TD-3101", project:"TD", type:"Bug", title:"Route lock bypass via trip edit screen", status:"IN CODE REVIEW", priority:"Highest", assignee:"arif", reporter:"farhana", points:3, sprint:"s134", labels:["route-lock","security"], parent:null, desc:"Editing from the trip list skips the lock check that the detail screen enforces.", comments:[] },
+  { key:"TD-3105", project:"TD", type:"Story", title:"Push notification when a route is locked", status:"To Do", priority:"Medium", assignee:"farhana", reporter:"yeasin", points:3, sprint:"s134", labels:["route-lock","notifications"], parent:null, desc:"Notify shipper and owner when the route locks.", comments:[] },
+  { key:"TD-3110", project:"TD", type:"Task", title:"Regression pass — full trip flow", status:"READY FOR QA", priority:"Medium", assignee:"tanvir", reporter:"masudul", points:5, sprint:"s134", labels:["qa"], parent:null, desc:"", comments:[] },
+  { key:"TD-3112", project:"TD", type:"Bug", title:"Crash on challan photo upload (low-memory devices)", status:"Done", priority:"High", assignee:"arif", reporter:"farhana", points:2, sprint:"s134", labels:["challan"], parent:null, desc:"Fixed by downscaling before upload.", comments:[] },
+  { key:"TD-3095", project:"TD", type:"Story", title:"Challan OCR — extract amounts automatically", status:"Done", priority:"Medium", assignee:"farhana", reporter:"yeasin", points:8, sprint:"s133", labels:["challan","ocr"], parent:null, desc:"Closed in Sprint 133.", comments:[] },
+  /* TD backlog */
+  { key:"TD-3120", project:"TD", type:"Story", title:"Offline trip queue for low-coverage routes", status:"To Do", priority:"Medium", assignee:"", reporter:"yeasin", points:8, sprint:null, labels:["owner-app"], parent:null, desc:"Queue trip updates locally and sync when coverage returns.", comments:[] },
+  { key:"TD-3121", project:"TD", type:"Task", title:"Upgrade push notification SDK", status:"To Do", priority:"Low", assignee:"", reporter:"masudul", points:3, sprint:null, labels:["platform"], parent:null, desc:"", comments:[] },
+  { key:"TD-3122", project:"TD", type:"Bug", title:"Settlement PDF totals mismatch on multi-drop trips", status:"To Do", priority:"High", assignee:"", reporter:"nazia", points:5, sprint:null, labels:["payments","settlement"], parent:null, desc:"Totals differ between the app screen and the generated PDF for multi-drop trips.", comments:[] }
+];
+var RULES = [
+  { id:"r1", on:true,  name:"Expedite flag", when:"Issue created or priority changes", then:"Highest-priority issues appear in the board's Expedite lane", action:"flag" },
+  { id:"r2", on:true,  name:"QA hand-off", when:"Issue moves to READY FOR QA", then:"Assign to the QA rotation (Tanvir Hasan) and notify", action:"qa" },
+  { id:"r3", on:false, name:"Done notifier", when:"Issue moves to Done", then:"Post a completion note to the reporter's activity feed", action:"done" },
+  { id:"r4", on:true,  name:"Sub-task guard", when:"Sprint completion is attempted", then:"Block completion while any sprint issue has open sub-tasks", action:"guard" }
+];
+var ACTIVITY = [
+  { who:"arif", text:"moved <b>TD-3101</b> to IN CODE REVIEW", when:"26m ago" },
+  { who:"yeasin", text:"created <b>PRD-108</b> — TL Alice ticket + inbox", when:"1h ago" },
+  { who:"tanvir", text:"moved <b>TD-2988</b> to IN QA", when:"2h ago" },
+  { who:"nazia", text:"raised priority of <b>PRD-104</b> to Highest", when:"3h ago" },
+  { who:"masudul", text:"started <b>Sprint 134</b> — Route lock implementation", when:"1 Oct" }
+];
+
+/* ================= State ================= */
+var state = { project:"PRD", view:"board", acting:"yeasin", groupOverride:null, sprintSeq:135, settingsTab:"details" };
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function person(id){ for(var i=0;i<PEOPLE.length;i++) if(PEOPLE[i].id===id) return PEOPLE[i]; return null; }
+function pname(id){ var p=person(id); return p?p.name:"Unassigned"; }
+function avatar(id,cls){ var p=person(id); if(!p) return '<span class="avatar '+(cls||"")+'" style="background:var(--ink-3)" title="Unassigned">?</span>'; return '<span class="avatar '+(cls||"")+'" title="'+esc(p.name)+'">'+p.initials+'</span>'; }
+function issue(key){ for(var i=0;i<ISSUES.length;i++) if(ISSUES[i].key===key) return ISSUES[i]; return null; }
+function subtasksOf(key){ return ISSUES.filter(function(x){return x.parent===key;}); }
+function proj(){ return PROJECTS[state.project]; }
+function isAdmin(pid, projKey){ return PROJECTS[projKey||state.project].admins.indexOf(pid)>=0; }
+function statusClass(st){ if(st==="Done") return "st-done"; if(st==="To Do") return "st-todo"; return "st-prog"; }
+function prioIcon(p){ return (p==="Highest"||p==="High") ? "↑" : (p==="Medium" ? "＝" : "↓"); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show");},2600); }
+function logActivity(text){ ACTIVITY.unshift({ who:state.acting, text:text, when:"just now" }); }
+function fmtDate(d){ if(!d) return "—"; var p=d.split("-"); var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return parseInt(p[2],10)+" "+months[parseInt(p[1],10)-1]+" "+p[0]; }
+
+/* ================= Navigation ================= */
+function setView(v){
+  state.view=v;
+  document.querySelectorAll(".view").forEach(function(el){ el.classList.remove("active"); });
+  $("view-"+v).classList.add("active");
+  document.querySelectorAll("#mainNav .navitem, .navitem[data-view]").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-view")===v); });
+  render();
+  window.scrollTo({top:0});
+}
+function setProject(k){
+  state.project=k; state.groupOverride=null;
+  document.querySelectorAll(".proj-btn").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-proj")===k); });
+  render();
+}
+function render(){
+  renderChrome();
+  if(state.view==="dashboard") renderDashboard();
+  if(state.view==="board") renderBoard();
+  if(state.view==="backlog") renderBacklog();
+  if(state.view==="sprints") renderSprints();
+  if(state.view==="search") renderSearch(lastResults);
+  if(state.view==="reports") renderReports();
+  if(state.view==="automation") renderAutomation();
+  if(state.view==="settings") renderSettings();
+}
+function renderChrome(){
+  var p=proj();
+  $("navBoardCount").textContent = ISSUES.filter(function(x){return x.project===state.project && x.type!=="Sub-task";}).length;
+  var bl = ISSUES.filter(function(x){return x.project===state.project && !x.sprint && x.type!=="Sub-task";}).length;
+  $("navBacklogCount").textContent = bl;
+  $("navSprints").style.display = p.type==="Scrum" ? "" : "none";
+  var me=person(state.acting);
+  $("sideRoleNote").innerHTML = "You are acting as <b>"+esc(me.name)+"</b>.<br>"+
+    (isAdmin(state.acting) ? "Project Admin on "+state.project+" — settings are editable."
+                           : "Not a Project Admin on "+state.project+" — settings are read-only. Admins: "+PROJECTS[state.project].admins.map(pname).join(", ")+".");
+}
+
+/* ================= Dashboard ================= */
+function renderDashboard(){
+  var me=person(state.acting);
+  $("dashSub").textContent = "Welcome back, "+me.name.split(" ")[0]+" — both Truck Lagbe boards at a glance.";
+  var open=ISSUES.filter(function(x){return x.status!=="Done";}).length;
+  var prog=ISSUES.filter(function(x){return x.status!=="Done"&&x.status!=="To Do";}).length;
+  var high=ISSUES.filter(function(x){return x.priority==="Highest"&&x.status!=="Done";}).length;
+  var s134=SPRINTS[0];
+  var sIssues=ISSUES.filter(function(x){return x.sprint===s134.id;});
+  var sDone=sIssues.filter(function(x){return x.status==="Done";}).length;
+  var pct=sIssues.length?Math.round(sDone/sIssues.length*100):0;
+  $("dashStats").innerHTML =
+    stat(open,"Open issues","across PRD + TD") + stat(prog,"In progress","being worked on now") +
+    stat(high,"Highest priority","need expedite handling") + stat(pct+"%","Sprint 134 done", sDone+" of "+sIssues.length+" issues complete");
+  function stat(n,l,d){ return '<div class="stat"><div class="n">'+n+'</div><div class="l">'+l+'</div><div class="d" style="color:var(--ink-3)">'+d+'</div></div>'; }
+  var mine=ISSUES.filter(function(x){return x.assignee===state.acting && x.status!=="Done";});
+  $("myIssuesHint").textContent = mine.length ? mine.length+" open issue(s) assigned to "+me.name+"." : "Nothing open is assigned to "+me.name+" right now.";
+  $("myIssues").innerHTML = mine.length ? mine.map(issueRow).join("") : "";
+  $("activityFeed").innerHTML = ACTIVITY.slice(0,7).map(function(a){
+    return '<li>'+avatar(a.who)+'<span><b>'+esc(pname(a.who))+'</b> '+a.text+'</span><span class="when">'+a.when+'</span></li>';
+  }).join("");
+  $("dashProjects").innerHTML = Object.keys(PROJECTS).map(function(k){
+    var pr=PROJECTS[k]; var list=ISSUES.filter(function(x){return x.project===k;});
+    var done=list.filter(function(x){return x.status==="Done";}).length;
+    var pc=list.length?Math.round(done/list.length*100):0;
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
+      '<b>'+k+' — '+esc(pr.full)+'</b><span class="tag normal">'+pr.type+' · Board '+pr.boardNo+'</span>'+
+      '<span style="margin-left:auto;color:var(--ink-3);font-size:12.5px">'+done+'/'+list.length+' done · Lead: '+esc(pname(pr.lead))+'</span></div>'+
+      '<div class="progress" style="margin-top:8px"><i style="width:'+pc+'%"></i></div></div>';
+  }).join("");
+}
+function issueRow(x){
+  var subs=subtasksOf(x.key); var openSubs=subs.filter(function(s){return s.status!=="Done";}).length;
+  return '<div class="issue-row" data-open="'+x.key+'"><span class="type-ic t-'+x.type+'">'+x.type.charAt(0)+'</span>'+
+    '<span class="key'+(x.status==="Done"?" done":"")+'">'+x.key+'</span><span class="ttl">'+esc(x.title)+'</span>'+
+    (subs.length?'<span class="subcount">'+(subs.length-openSubs)+'/'+subs.length+' sub-tasks</span>':"")+
+    '<span class="prio '+x.priority+'">'+prioIcon(x.priority)+' '+x.priority+'</span>'+
+    '<span class="status-pill '+statusClass(x.status)+'">'+esc(x.status)+'</span>'+
+    '<span class="pts">'+x.points+' pts</span>'+avatar(x.assignee)+'</div>';
+}
+
+/* ================= Board ================= */
+function groupMode(){ return state.groupOverride || proj().groupMode; }
+function renderBoard(){
+  var p=proj();
+  $("boardCrumb").innerHTML = "Projects / <b>"+p.key+" — "+esc(p.full)+"</b> / Board "+p.boardNo;
+  $("boardTitle").textContent = p.key+" board";
+  var sprintNote = p.type==="Scrum" ? " Showing Sprint 134 issues plus sub-tasks." : " Continuous flow — no sprint.";
+  $("boardSub").textContent = p.type+" board · "+p.columns.length+" columns."+sprintNote;
+  var sel=$("boardAssignee");
+  if(!sel.options.length || sel.getAttribute("data-proj")!==state.project){
+    sel.innerHTML='<option value="">All assignees</option>'+PEOPLE.map(function(pp){return '<option value="'+pp.id+'">'+esc(pp.name)+'</option>';}).join("");
+    sel.setAttribute("data-proj",state.project);
+  }
+  var gm=groupMode();
+  $("groupLabel").textContent = p.type==="Kanban" ? "Swimlanes:" : "Group by:";
+  $("groupToggle").innerHTML = (p.type==="Kanban"
+    ? '<button data-g="expedite" class="'+(gm==="expedite"?"on":"")+'">Expedite</button><button data-g="none" class="'+(gm==="none"?"on":"")+'">None</button>'
+    : '<button data-g="subtask" class="'+(gm==="subtask"?"on":"")+'">Sub-task</button><button data-g="none" class="'+(gm==="none"?"on":"")+'">None</button>');
+  $("groupToggle").querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){ state.groupOverride=b.getAttribute("data-g"); renderBoard(); });
+  });
+  var q=($("boardFilter").value||"").toLowerCase();
+  var asg=sel.value;
+  var list=ISSUES.filter(function(x){
+    if(x.project!==state.project) return false;
+    if(p.type==="Scrum" && x.type!=="Sub-task" && x.sprint!=="s134") return false;
+    if(q && (x.title+" "+x.key).toLowerCase().indexOf(q)<0) return false;
+    if(asg && x.assignee!==asg) return false;
+    return true;
+  });
+  var board=$("boardEl"); board.innerHTML="";
+  if(gm==="expedite" && p.type==="Kanban"){
+    board.appendChild(laneLabel("Expedite","expedite","Highest priority — jump the queue"));
+    appendColumns(board, list.filter(function(x){return x.priority==="Highest";}), p);
+    board.appendChild(laneLabel("Everything Else","normal","All other work, in flow order"));
+    appendColumns(board, list.filter(function(x){return x.priority!=="Highest";}), p);
+  } else if(gm==="subtask" && p.type==="Scrum"){
+    var parents=list.filter(function(x){return x.type!=="Sub-task";});
+    var orphanSubs=list.filter(function(x){return x.type==="Sub-task" && !issue(x.parent);});
+    parents.forEach(function(par){
+      board.appendChild(laneLabel(par.key+" — "+par.title,"normal","parent + sub-tasks"));
+      var group=[par].concat(subtasksOf(par.key));
+      appendColumns(board, group, p);
+    });
+    if(orphanSubs.length){ board.appendChild(laneLabel("Other sub-tasks","normal","")); appendColumns(board, orphanSubs, p); }
+    if(!parents.length) appendColumns(board, list, p);
+  } else {
+    appendColumns(board, list, p);
+  }
+  board.querySelectorAll(".card").forEach(bindCard);
+  board.querySelectorAll(".col").forEach(function(col){
+    col.addEventListener("dragover",function(e){ e.preventDefault(); col.classList.add("drag-over"); });
+    col.addEventListener("dragleave",function(){ col.classList.remove("drag-over"); });
+    col.addEventListener("drop",function(e){
+      e.preventDefault(); col.classList.remove("drag-over");
+      var key=e.dataTransfer.getData("text/plain"); var x=issue(key);
+      if(x) moveIssue(x, col.getAttribute("data-status"));
+    });
+  });
+  board.querySelectorAll("[data-add]").forEach(function(b){
+    b.addEventListener("click",function(){ openCreate({ status:b.getAttribute("data-add") }); });
+  });
+}
+function laneLabel(text, cls, hint){
+  var d=document.createElement("div"); d.className="lane-label";
+  d.innerHTML='<span class="tag '+cls+'">'+(cls==="expedite"?"EXPEDITE":"GROUP")+'</span> '+esc(text)+(hint?' <span style="color:var(--ink-3);font-weight:500;font-size:12px">'+esc(hint)+'</span>':"");
+  return d;
+}
+function appendColumns(board, list, p){
+  p.columns.forEach(function(col){
+    var items=list.filter(function(x){return x.status===col;});
+    var d=document.createElement("div"); d.className="col"; d.setAttribute("data-status",col);
+    d.innerHTML='<div class="col-head"><span class="ct">'+esc(col)+'</span><span class="cc">'+items.length+'</span></div>'+
+      items.map(cardHtml).join("") +
+      (items.length?"":'<div class="empty-col">No issues</div>')+
+      '<button class="add-card" data-add="'+esc(col)+'">+ Create</button>';
+    board.appendChild(d);
+  });
+}
+function cardHtml(x){
+  var subs=subtasksOf(x.key); var openSubs=subs.filter(function(s){return s.status!=="Done";}).length;
+  return '<article class="card" draggable="true" data-key="'+x.key+'" tabindex="0" role="button" aria-label="Open '+x.key+'">'+
+    '<p class="ttl">'+esc(x.title)+'</p>'+
+    (x.labels&&x.labels.length?'<div class="meta" style="margin-bottom:6px">'+x.labels.map(function(l){return '<span class="lbl">'+esc(l)+'</span>';}).join("")+'</div>':"")+
+    '<div class="meta"><span class="type-ic t-'+x.type+'" title="'+x.type+'">'+x.type.charAt(0)+'</span>'+
+    '<span class="key'+(x.status==="Done"?" done":"")+'">'+x.key+'</span>'+
+    '<span class="prio '+x.priority+'">'+prioIcon(x.priority)+' '+x.priority+'</span>'+
+    (subs.length?'<span class="subcount">☰ '+(subs.length-openSubs)+'/'+subs.length+'</span>':"")+'</div>'+
+    '<div class="foot"><span class="pts">'+x.points+' pts</span>'+avatar(x.assignee)+'</div></article>';
+}
+function bindCard(c){
+  c.addEventListener("click",function(){ openIssue(c.getAttribute("data-key")); });
+  c.addEventListener("keydown",function(e){ if(e.key==="Enter") openIssue(c.getAttribute("data-key")); });
+  c.addEventListener("dragstart",function(e){ e.dataTransfer.setData("text/plain", c.getAttribute("data-key")); c.classList.add("dragging"); });
+  c.addEventListener("dragend",function(){ c.classList.remove("dragging"); });
+}
+function moveIssue(x, newStatus){
+  if(x.status===newStatus) return;
+  var old=x.status; x.status=newStatus;
+  logActivity("moved <b>"+x.key+"</b> from "+old+" to "+newStatus);
+  if(newStatus==="READY FOR QA" && ruleOn("r2") && x.project==="TD"){ x.assignee="tanvir"; autoNote("QA hand-off assigned "+x.key+" to Tanvir Hasan."); }
+  if(newStatus==="Done" && ruleOn("r3")){ autoNote("Done notifier: "+x.key+" completed — reporter "+pname(x.reporter)+" notified."); }
+  toast(x.key+" moved to "+newStatus);
+  render();
+}
+function ruleOn(id){ for(var i=0;i<RULES.length;i++) if(RULES[i].id===id) return RULES[i].on; return false; }
+function autoNote(text){
+  var ul=$("autoLog");
+  if(ul && ul.querySelector("li") && ul.querySelector("li").textContent.indexOf("No rule runs")===0) ul.innerHTML="";
+  if(ul){ var li=document.createElement("li"); li.innerHTML="<span>"+esc(text)+'</span><span class="when">just now</span>'; ul.prepend(li); }
+}
+
+/* ================= Backlog ================= */
+function renderBacklog(){
+  var p=proj();
+  $("backlogTitle").textContent = p.key+" backlog";
+  $("backlogSub").textContent = p.type==="Scrum" ? "Plan Sprint 134 from the backlog, or send sprint issues back." : "Kanban has no sprints — the backlog is simply the To Do pipeline, ordered by priority.";
+  var box=$("backlogSprintBox");
+  if(p.type==="Scrum"){
+    var s=SPRINTS[0]; var items=ISSUES.filter(function(x){return x.sprint===s.id && x.type!=="Sub-task";});
+    var pts=items.reduce(function(a,x){return a+x.points;},0);
+    box.innerHTML='<div class="panel"><div class="sprint-head"><h2 style="margin:0">'+s.name+'</h2><span class="badge-active">ACTIVE</span>'+
+      '<span class="dates">'+fmtDate(s.start)+' – '+fmtDate(s.end)+' · Goal: '+esc(s.goal)+' · '+items.length+' issues · '+pts+' points</span>'+
+      '<span style="margin-left:auto"></span><button class="btn" id="btnGoSprints">Manage sprint</button></div>'+
+      '<div style="margin-top:10px">'+(items.map(issueRow).join("")||'<p class="hint">Sprint is empty.</p>')+'</div></div>';
+    $("btnGoSprints").addEventListener("click",function(){ setView("sprints"); });
+  } else box.innerHTML="";
+  var bl=ISSUES.filter(function(x){return x.project===state.project && !x.sprint && x.type!=="Sub-task";})
+    .sort(function(a,b){ return prioRank(a.priority)-prioRank(b.priority); });
+  $("backlogList").innerHTML = bl.length ? bl.map(function(x){
+    return '<div class="issue-row" data-open="'+x.key+'"><span class="type-ic t-'+x.type+'">'+x.type.charAt(0)+'</span>'+
+      '<span class="key">'+x.key+'</span><span class="ttl">'+esc(x.title)+'</span>'+
+      '<span class="prio '+x.priority+'">'+prioIcon(x.priority)+' '+x.priority+'</span><span class="pts">'+x.points+' pts</span>'+avatar(x.assignee)+
+      (p.type==="Scrum" ? '<button class="btn small" data-tosprint="'+x.key+'">To sprint</button>' : "")+'</div>';
+  }).join("") : '<p class="hint">Backlog is empty — everything is planned.</p>';
+  bindRows($("backlogList"));
+  if(p.type==="Scrum"){
+    $("backlogList").querySelectorAll("[data-tosprint]").forEach(function(b){
+      b.addEventListener("click",function(e){ e.stopPropagation(); var x=issue(b.getAttribute("data-tosprint")); x.sprint="s134"; logActivity("added <b>"+x.key+"</b> to Sprint 134 from the backlog"); toast(x.key+" added to Sprint 134"); render(); });
+    });
+  }
+  bindRows(box);
+}
+function prioRank(p){ return {Highest:0,High:1,Medium:2,Low:3,Lowest:4}[p]; }
+function bindRows(container){
+  if(!container) return;
+  container.querySelectorAll("[data-open]").forEach(function(r){
+    r.addEventListener("click",function(){ openIssue(r.getAttribute("data-open")); });
+  });
+}
+
+/* ================= Sprints ================= */
+function sprintBlockers(s){
+  var out=[];
+  ISSUES.filter(function(x){return x.sprint===s.id;}).forEach(function(x){
+    subtasksOf(x.key).forEach(function(sub){ if(sub.status!=="Done") out.push(sub); });
+  });
+  ISSUES.filter(function(x){return x.sprint===s.id && x.type==="Sub-task" && x.status!=="Done";}).forEach(function(x){ if(out.indexOf(x)<0) out.push(x); });
+  return out;
+}
+function renderSprints(){
+  var wrap=$("sprintList"); wrap.innerHTML="";
+  SPRINTS.filter(function(s){return s.project===state.project;}).forEach(function(s){
+    var items=ISSUES.filter(function(x){return x.sprint===s.id && x.type!=="Sub-task";});
+    var done=items.filter(function(x){return x.status==="Done";}).length;
+    var pts=items.reduce(function(a,x){return a+x.points;},0);
+    var blockers=sprintBlockers(s);
+    var panel=document.createElement("div"); panel.className="panel";
+    panel.innerHTML='<div class="sprint-head"><h2 style="margin:0">'+esc(s.name)+'</h2>'+
+      (s.state==="active"?'<span class="badge-active">ACTIVE</span>':s.state==="closed"?'<span class="badge-plan">COMPLETED</span>':'<span class="badge-plan">PLANNED</span>')+
+      '<span class="dates">'+fmtDate(s.start)+' – '+fmtDate(s.end)+'</span>'+
+      '<span style="margin-left:auto"></span>'+
+      (s.state==="planned"?'<button class="btn primary small" data-start="'+s.id+'">Start sprint</button>':"")+
+      (s.state==="active"?'<button class="btn small" data-edit="'+s.id+'">Edit</button> <button class="btn danger small" data-complete="'+s.id+'">Complete sprint</button>':"")+
+      '</div>'+
+      '<p class="hint" style="margin:8px 0">Goal: <b style="color:var(--ink-2)">'+esc(s.goal)+'</b> · '+items.length+' issues · '+done+' done · '+pts+' points</p>'+
+      (s.state==="active" && blockers.length ? '<div class="lock-note">Completion is currently blocked by open sub-tasks: '+blockers.map(function(b){return "<b>"+b.key+"</b>";}).join(", ")+'.</div>' : "")+
+      '<div>'+(items.map(issueRow).join("")||'<p class="hint">No issues in this sprint yet — add some from the backlog.</p>')+'</div>'+
+      '<div class="editbox" id="edit-'+s.id+'"></div>';
+    wrap.appendChild(panel);
+  });
+  if(!wrap.children.length) wrap.innerHTML='<div class="panel"><p class="hint">No sprints for this project yet — create the first one below.</p></div>';
+  wrap.querySelectorAll("[data-open]").forEach(function(r){ r.addEventListener("click",function(){ openIssue(r.getAttribute("data-open")); }); });
+  wrap.querySelectorAll("[data-start]").forEach(function(b){ b.addEventListener("click",function(){
+    var s=sprintById(b.getAttribute("data-start"));
+    SPRINTS.forEach(function(x){ if(x.project===state.project && x.state==="active") x.state="planned"; });
+    s.state="active"; logActivity("started <b>"+esc(s.name)+"</b>"); toast(s.name+" started"); render();
+  });});
+  wrap.querySelectorAll("[data-edit]").forEach(function(b){ b.addEventListener("click",function(){
+    var s=sprintById(b.getAttribute("data-edit")); var box=$("edit-"+s.id);
+    box.innerHTML='<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+      '<div class="field"><label>Sprint name</label><input type="text" id="es-name" value="'+esc(s.name)+'"></div>'+
+      '<div class="field"><label>Goal</label><input type="text" id="es-goal" value="'+esc(s.goal)+'"></div>'+
+      '<div class="field"><label>Start</label><input type="date" id="es-start" value="'+s.start+'"></div>'+
+      '<div class="field"><label>End</label><input type="date" id="es-end" value="'+s.end+'"></div></div>'+
+      '<button class="btn primary small" id="es-save">Save changes</button></div>';
+    $("es-save").addEventListener("click",function(){
+      s.name=$("es-name").value||s.name; s.goal=$("es-goal").value; s.start=$("es-start").value; s.end=$("es-end").value;
+      logActivity("edited <b>"+esc(s.name)+"</b>"); toast("Sprint updated"); render();
+    });
+  });});
+  wrap.querySelectorAll("[data-complete]").forEach(function(b){ b.addEventListener("click",function(){
+    var s=sprintById(b.getAttribute("data-complete")); var blockers=sprintBlockers(s);
+    if(ruleOn("r4") && blockers.length){
+      toast("Cannot complete "+s.name+": open sub-tasks "+blockers.map(function(x){return x.key;}).join(", "));
+      autoNote("Sub-task guard blocked completion of "+s.name+" ("+blockers.map(function(x){return x.key;}).join(", ")+").");
+      renderSprints(); return;
+    }
+    s.state="closed";
+    ISSUES.forEach(function(x){ if(x.sprint===s.id && x.status!=="Done") x.sprint=null; });
+    logActivity("completed <b>"+esc(s.name)+"</b>"); toast(s.name+" completed — open issues returned to the backlog"); render();
+  });});
+}
+function sprintById(id){ for(var i=0;i<SPRINTS.length;i++) if(SPRINTS[i].id===id) return SPRINTS[i]; return null; }
+
+/* ================= Search / JQL ================= */
+var lastResults=null;
+function renderSearch(results){
+  var box=$("searchResults");
+  if(!results){ box.innerHTML='<p class="hint">Run a search to see results across both projects.</p>'; $("searchCount").textContent="Results"; return; }
+  $("searchCount").textContent = results.length+" result"+(results.length===1?"":"s");
+  box.innerHTML = results.length ? results.map(issueRow).join("") : '<p class="hint">No issues match.</p>';
+  bindRows(box);
+}
+function runJql(q){
+  $("jqlError").style.display="none";
+  q=(q||"").trim();
+  if(!q){ lastResults=ISSUES.slice(); renderSearch(lastResults); return; }
+  if(!/^(project|status|priority|type|assignee|sprint|label|text)\b/i.test(q) && q.indexOf("=")<0 && q.indexOf("~")<0){
+    var t=q.toLowerCase();
+    lastResults=ISSUES.filter(function(x){ return (x.title+" "+x.key+" "+x.desc).toLowerCase().indexOf(t)>=0; });
+    renderSearch(lastResults); return;
+  }
+  try{
+    var clauses=q.split(/\s+AND\s+/i);
+    var filters=[];
+    clauses.forEach(function(c){
+      var ors=c.split(/\s+OR\s+/i).map(function(part){ return parseClause(part.trim()); });
+      filters.push(ors);
+    });
+    lastResults=ISSUES.filter(function(x){
+      return filters.every(function(ors){ return ors.some(function(f){ return matchClause(x,f); }); });
+    });
+    renderSearch(lastResults);
+  }catch(err){
+    var e=$("jqlError"); e.style.display="block"; e.textContent="JQL error: "+err.message;
+  }
+}
+function parseClause(c){
+  var m=c.match(/^(\w+)\s*(!=|~|=)\s*(.+)$/);
+  if(!m) throw new Error('could not parse "'+c+'" — try field = value');
+  var field=m[1].toLowerCase(), op=m[2], val=m[3].trim().replace(/^["']|["']$/g,"");
+  var fields={project:1,status:1,priority:1,type:1,assignee:1,sprint:1,label:1,text:1};
+  if(!fields[field]) throw new Error('unknown field "'+field+'"');
+  return {field:field, op:op, val:val};
+}
+function matchClause(x,f){
+  var actual="";
+  if(f.field==="project") actual=x.project;
+  else if(f.field==="status") actual=x.status;
+  else if(f.field==="priority") actual=x.priority;
+  else if(f.field==="type") actual=x.type;
+  else if(f.field==="assignee") actual=pname(x.assignee);
+  else if(f.field==="sprint"){ var s=sprintById(x.sprint); actual=s?s.name:""; }
+  else if(f.field==="label") actual=(x.labels||[]).join(" ");
+  else if(f.field==="text") actual=x.title+" "+x.desc;
+  var a=String(actual).toLowerCase(), v=f.val.toLowerCase();
+  if(f.field==="assignee" && v.length<4){ var p=person(x.assignee); a=p?p.id:""; }
+  if(f.op==="=") return a===v || a.split(" ").indexOf(v)>=0 && f.field==="label";
+  if(f.op==="!=") return a!==v;
+  if(f.op==="~") return a.indexOf(v)>=0;
+  return false;
+}
+
+/* ================= Reports ================= */
+function barChart(rows, color){
+  var max=1; rows.forEach(function(r){ if(r.v>max) max=r.v; });
+  var w=520,h=rows.length*34+14;
+  var s='<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Bar chart" style="max-width:560px">';
+  rows.forEach(function(r,i){
+    var y=8+i*34, bw=Math.round((w-190)*r.v/max);
+    s+='<text x="0" y="'+(y+15)+'" font-size="12" fill="var(--ink-2)">'+esc(r.k)+'</text>';
+    s+='<rect x="180" y="'+y+'" width="'+Math.max(bw,2)+'" height="19" rx="3" fill="'+color+'"></rect>';
+    s+='<text x="'+(188+Math.max(bw,2))+'" y="'+(y+15)+'" font-size="12" font-weight="700" fill="var(--ink)">'+r.v+'</text>';
+  });
+  return s+"</svg>";
+}
+function renderReports(){
+  var p=proj();
+  $("reportSub").textContent = "Live from the "+state.project+" project data on this page.";
+  var byStatus=p.columns.map(function(c){ return {k:c, v:ISSUES.filter(function(x){return x.project===state.project&&x.status===c;}).length}; });
+  $("chartStatus").innerHTML=barChart(byStatus,"var(--blue)");
+  var prios=["Highest","High","Medium","Low","Lowest"].map(function(pr){ return {k:pr, v:ISSUES.filter(function(x){return x.project===state.project&&x.priority===pr&&x.status!=="Done";}).length}; });
+  $("chartPriority").innerHTML=barChart(prios,"#FF5630")+'<p class="hint">Open issues only.</p>';
+  var s=SPRINTS.filter(function(x){return x.project===state.project && x.state==="active";})[0] || SPRINTS[0];
+  var items=ISSUES.filter(function(x){return x.sprint===s.id;});
+  var total=items.reduce(function(a,x){return a+x.points;},0);
+  var donePts=items.filter(function(x){return x.status==="Done";}).reduce(function(a,x){return a+x.points;},0);
+  $("burnTitle").textContent = s.name+" burndown";
+  $("burnHint").textContent = "Goal: "+s.goal+" · "+fmtDate(s.start)+" – "+fmtDate(s.end)+" · "+total+" points total, "+(total-donePts)+" remaining.";
+  var W=560,H=210,pad=34;
+  var days=14, elapsed=9;
+  var ideal=[], actual=[];
+  for(var d=0; d<=days; d++){ ideal.push([pad+(W-2*pad)*d/days, 20+(H-60)*(d/days)]); }
+  for(var d2=0; d2<=elapsed; d2++){ var rem=total-(donePts*(d2/elapsed)); actual.push([pad+(W-2*pad)*d2/days, 20+(H-60)*(1-rem/Math.max(total,1))]); }
+  function pts(arr){ return arr.map(function(pt){return pt[0].toFixed(1)+","+pt[1].toFixed(1);}).join(" "); }
+  $("chartBurn").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Sprint burndown chart" style="max-width:640px">'+
+    '<line x1="'+pad+'" y1="20" x2="'+pad+'" y2="'+(H-40)+'" stroke="var(--line-strong)"/><line x1="'+pad+'" y1="'+(H-40)+'" x2="'+(W-pad)+'" y2="'+(H-40)+'" stroke="var(--line-strong)"/>'+
+    '<polyline points="'+pts(ideal)+'" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-dasharray="5 4"/>'+
+    '<polyline points="'+pts(actual)+'" fill="none" stroke="var(--blue)" stroke-width="2.5"/>'+
+    '<text x="'+pad+'" y="'+(H-18)+'" font-size="11" fill="var(--ink-3)">'+fmtDate(s.start)+'</text>'+
+    '<text x="'+(W-pad-70)+'" y="'+(H-18)+'" font-size="11" fill="var(--ink-3)">'+fmtDate(s.end)+'</text>'+
+    '<text x="'+(W-190)+'" y="34" font-size="11.5" fill="var(--ink-3)">- - ideal</text>'+
+    '<text x="'+(W-190)+'" y="52" font-size="11.5" fill="var(--blue)">— actual remaining</text></svg>';
+  var types=["Story","Task","Bug","Epic","Sub-task"].map(function(t){
+    var list=ISSUES.filter(function(x){return x.project===state.project&&x.type===t;});
+    return {t:t, n:list.length, done:list.filter(function(x){return x.status==="Done";}).length};
+  });
+  $("typeTable").innerHTML='<table class="tbl"><thead><tr><th>Type</th><th>Total</th><th>Done</th><th>Progress</th></tr></thead><tbody>'+
+    types.map(function(r){ var pc=r.n?Math.round(r.done/r.n*100):0; return '<tr><td><span class="type-ic t-'+r.t+'">'+r.t.charAt(0)+'</span> '+r.t+'</td><td>'+r.n+'</td><td>'+r.done+'</td><td><div class="progress" style="min-width:110px"><i style="width:'+pc+'%"></i></div></td></tr>'; }).join("")+
+    "</tbody></table>";
+}
+
+/* ================= Automation ================= */
+function renderAutomation(){
+  $("ruleList").innerHTML = RULES.map(function(r){
+    return '<div class="rule"><div><div class="rt">'+esc(r.name)+'</div><div class="rd">When <code>'+esc(r.when)+'</code> → '+esc(r.then)+'.</div></div>'+
+      '<button class="btn small" data-run="'+r.id+'">Run now</button>'+
+      '<label class="switch"><input type="checkbox" data-rule="'+r.id+'" '+(r.on?"checked":"")+' aria-label="Toggle rule '+esc(r.name)+'"><span class="track"></span></label></div>';
+  }).join("");
+  $("ruleList").querySelectorAll("[data-rule]").forEach(function(cb){
+    cb.addEventListener("change",function(){
+      var r=RULES.filter(function(x){return x.id===cb.getAttribute("data-rule");})[0];
+      r.on=cb.checked; toast("Rule '"+r.name+"' "+(r.on?"enabled":"disabled"));
+    });
+  });
+  $("ruleList").querySelectorAll("[data-run]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var r=RULES.filter(function(x){return x.id===b.getAttribute("data-run");})[0];
+      if(!r.on){ toast("Rule '"+r.name+"' is off — enable it first"); return; }
+      var msg="";
+      if(r.action==="qa"){ var n=0; ISSUES.forEach(function(x){ if(x.project===state.project&&x.status==="READY FOR QA"){ x.assignee="tanvir"; n++; } }); msg="QA hand-off ran: "+n+" issue(s) in READY FOR QA assigned to Tanvir Hasan."; }
+      else if(r.action==="flag"){ var n2=ISSUES.filter(function(x){return x.project===state.project&&x.priority==="Highest"&&x.status!=="Done";}).length; msg="Expedite flag ran: "+n2+" Highest-priority issue(s) are in the Expedite lane."; }
+      else if(r.action==="guard"){ var bl=sprintBlockers(SPRINTS[0]); msg=bl.length? "Sub-task guard: Sprint 134 completion is blocked by "+bl.map(function(x){return x.key;}).join(", ")+"." : "Sub-task guard: no open sub-tasks — Sprint 134 can complete."; }
+      else { var dn=ISSUES.filter(function(x){return x.project===state.project&&x.status==="Done";}).length; msg="Done notifier ran: reporters notified for "+dn+" completed issue(s)."; }
+      autoNote(msg); toast("Rule ran — see the automation log"); renderAutomation();
+      var ul=$("autoLog"); /* re-render wiped the panel list; log lives below */ 
+    });
+  });
+}
+
+/* ================= Settings ================= */
+function renderSettings(){
+  var p=proj();
+  var admin=isAdmin(state.acting);
+  $("settingsTitle").textContent = p.key+" — project settings";
+  $("settingsSub").textContent = p.full+" · Board "+p.boardNo+" · "+p.type+" · Lead: "+pname(p.lead);
+  $("settingsLock").innerHTML = admin ? "" :
+    '<div class="lock-note"><b>Read-only.</b> '+esc(pname(state.acting))+' is not a Project Admin on '+p.key+'. Admins: '+p.admins.map(pname).join(", ")+'. Switch "Acting as" above to an admin to edit.</div>';
+  document.querySelectorAll("#settingsTabs button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-tab")===state.settingsTab);
+    b.onclick=function(){ state.settingsTab=b.getAttribute("data-tab"); renderSettings(); };
+  });
+  document.querySelectorAll(".tabpane").forEach(function(el){ el.classList.remove("on"); });
+  $("tab-"+state.settingsTab).classList.add("on");
+  var dis=admin?"":"disabled";
+  /* Details */
+  $("tab-details").innerHTML='<div class="panel"><div class="field"><label>Project name</label><input type="text" id="st-name" value="'+esc(p.full)+'" '+dis+'></div>'+
+    '<div class="field"><label>Key</label><input type="text" value="'+p.key+'" disabled><p class="fh">Keys prefix every issue (e.g. '+p.key+'-101) and cannot change.</p></div>'+
+    '<div class="field"><label>Project lead</label><select id="st-lead" '+dis+'>'+PEOPLE.map(function(pp){return '<option value="'+pp.id+'"'+(p.lead===pp.id?" selected":"")+'>'+esc(pp.name)+'</option>';}).join("")+'</select></div>'+
+    '<div class="field"><label>Description</label><textarea id="st-desc" '+dis+'>'+esc(p.desc)+'</textarea></div>'+
+    '<div class="field"><label>Project type</label><input type="text" value="'+p.type+'" disabled><p class="fh">'+(p.type==="Scrum"?"Scrum: work is planned into time-boxed sprints from the backlog.":"Kanban: continuous flow, no sprints; Highest priority work sits in the Expedite lane.")+'</p></div>'+
+    (admin?'<button class="btn primary" id="st-save">Save details</button>':"")+'</div>';
+  if(admin) $("st-save").addEventListener("click",function(){ p.full=$("st-name").value; p.lead=$("st-lead").value; p.desc=$("st-desc").value; toast("Project details saved"); render(); });
+  /* Columns */
+  $("tab-columns").innerHTML='<div class="panel"><h3>Board '+p.boardNo+' columns</h3><p class="hint">Columns map 1-to-1 to issue statuses on this board. '+(p.type==="Kanban"?'Swimlanes: Expedite (Highest priority) / Everything Else.':'Grouped by sub-task.')+'</p>'+
+    '<table class="tbl"><thead><tr><th>#</th><th>Column / status</th><th>Issues</th><th>Category</th></tr></thead><tbody>'+
+    p.columns.map(function(c,i){ var n=ISSUES.filter(function(x){return x.project===state.project&&x.status===c;}).length;
+      return '<tr><td>'+(i+1)+'</td><td><b>'+esc(c)+'</b></td><td>'+n+'</td><td><span class="status-pill '+statusClass(c)+'">'+(c==="Done"?"Done":c==="To Do"?"To do":"In progress")+'</span></td></tr>'; }).join("")+
+    '</tbody></table></div>';
+  /* People */
+  $("tab-people").innerHTML='<div class="panel"><h3>People &amp; roles — '+p.key+'</h3><p class="hint">Project Admins can edit settings, columns, sprints and permissions. Members can create and work on issues.</p>'+
+    '<table class="tbl"><thead><tr><th>Member</th><th>Role on '+p.key+'</th><th>Open issues</th></tr></thead><tbody>'+
+    PEOPLE.map(function(pp){ var adm=p.admins.indexOf(pp.id)>=0; var n=ISSUES.filter(function(x){return x.project===state.project&&x.assignee===pp.id&&x.status!=="Done";}).length;
+      return '<tr><td>'+avatar(pp.id)+' <b>'+esc(pp.name)+'</b>'+(pp.id===state.acting?' <span class="hint">(acting)</span>':"")+'</td><td><span class="role-pill '+(adm?"role-admin":"role-member")+'">'+(adm?"Project Admin":"Member")+'</span></td><td>'+n+'</td></tr>'; }).join("")+
+    '</tbody></table>'+
+    '<p class="hint" style="margin-top:10px">On the real boards: Yeasin is Admin on PRD (with Nazia Hasin and Md. Masudul Haque) and is <b>not</b> an admin on TD — TD project settings stay locked for him there too.</p></div>';
+  /* Workflow */
+  $("tab-workflow").innerHTML='<div class="panel"><h3>Workflow — '+p.key+'</h3><p class="hint">Every issue moves left to right. Any status can move back one step; only Project Admins can change the workflow itself.</p>'+
+    '<div class="wf-flow">'+p.columns.map(function(c){return '<span class="wf-step">'+esc(c)+'</span>';}).join('<span class="wf-arrow">→</span>')+'</div>'+
+    '<h3 style="margin-top:18px">Issue types</h3><p class="hint">Bug, Epic, Story, Sub-task, Task — with priorities Highest, High, Medium, Low, Lowest.</p></div>';
+}
+
+/* ================= Create issue ================= */
+function fillStatusOptions(sel, projKey, val){
+  sel.innerHTML=PROJECTS[projKey].columns.map(function(c){return '<option'+(c===val?" selected":"")+'>'+esc(c)+'</option>';}).join("");
+}
+function fillSprintOptions(sel, projKey, val){
+  var opts='<option value="">Backlog (no sprint)</option>';
+  SPRINTS.filter(function(s){return s.project===projKey && s.state!=="closed";}).forEach(function(s){
+    opts+='<option value="'+s.id+'"'+(val===s.id?" selected":"")+'>'+esc(s.name)+' ('+s.state+')</option>';
+  });
+  sel.innerHTML=opts;
+}
+function openCreate(preset){
+  preset=preset||{};
+  var pk=preset.project||state.project;
+  $("ciProject").innerHTML=Object.keys(PROJECTS).map(function(k){return '<option value="'+k+'"'+(k===pk?" selected":"")+'>'+k+" — "+esc(PROJECTS[k].full)+'</option>';}).join("");
+  $("ciAssignee").innerHTML='<option value="">Unassigned</option>'+PEOPLE.map(function(pp){return '<option value="'+pp.id+'">'+esc(pp.name)+'</option>';}).join("");
+  $("ciTitle").value=""; $("ciDesc").value=""; $("ciLabel").value="";
+  syncCreateFields(pk, preset.status);
+  $("createOverlay").classList.add("open");
+  setTimeout(function(){ $("ciTitle").focus(); },50);
+}
+function syncCreateFields(pk, status){
+  fillStatusOptions($("ciStatus"), pk, status||PROJECTS[pk].columns[0]);
+  fillSprintOptions($("ciSprint"), pk, pk==="TD" ? "s134" : "");
+  var parents=ISSUES.filter(function(x){return x.project===pk && x.type!=="Sub-task";});
+  $("ciParent").innerHTML=parents.map(function(x){return '<option value="'+x.key+'">'+x.key+" — "+esc(x.title)+'</option>';}).join("");
+}
+$("ciProject").addEventListener("change",function(){ syncCreateFields($("ciProject").value); });
+$("ciType").addEventListener("change",function(){ $("ciParentWrap").style.display = $("ciType").value==="Sub-task" ? "" : "none"; });
+$("btnCreateCancel").addEventListener("click",function(){ $("createOverlay").classList.remove("open"); });
+$("createOverlay").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("open"); });
+$("btnCreateSave").addEventListener("click",function(){
+  var title=$("ciTitle").value.trim();
+  if(!title){ toast("Summary is required"); $("ciTitle").focus(); return; }
+  var pk=$("ciProject").value; seq[pk]++;
+  var key=pk+"-"+seq[pk];
+  var type=$("ciType").value;
+  var x={ key:key, project:pk, type:type, title:title, status:$("ciStatus").value,
+    priority:$("ciPriority").value, assignee:$("ciAssignee").value, reporter:state.acting,
+    points:parseInt($("ciPoints").value,10)||0, sprint:$("ciSprint").value||null,
+    labels:$("ciLabel").value.trim()?[$("ciLabel").value.trim()]:[], parent:type==="Sub-task"?$("ciParent").value:null,
+    desc:$("ciDesc").value, comments:[] };
+  ISSUES.unshift(x);
+  logActivity("created <b>"+key+"</b> — "+esc(title));
+  $("createOverlay").classList.remove("open");
+  toast(key+" created");
+  if(state.project!==pk) setProject(pk); else render();
+});
+
+/* ================= Issue drawer ================= */
+var drawerKey=null;
+function openIssue(key){
+  var x=issue(key); if(!x) return; drawerKey=key;
+  var p=PROJECTS[x.project];
+  var subs=subtasksOf(key);
+  var parent=x.parent?issue(x.parent):null;
+  $("drawerEl").innerHTML=
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="type-ic t-'+x.type+'">'+x.type.charAt(0)+'</span>'+
+    '<span class="key" style="font-size:14px">'+x.key+'</span><span class="hint">'+x.type+' · '+x.project+' — '+esc(p.full)+'</span>'+
+    '<span style="margin-left:auto"></span><button class="btn small" id="drDelete">Delete</button><button class="btn small" id="drClose">Close ✕</button></div>'+
+    (parent?'<p class="hint" style="margin:8px 0 0">Sub-task of <a href="#" id="drParent">'+parent.key+" — "+esc(parent.title)+'</a></p>':"")+
+    '<h2>'+esc(x.title)+'</h2>'+
+    '<div class="dgrid"><div>'+
+      '<h3>Description</h3><div class="field"><textarea id="drDesc">'+esc(x.desc||"")+'</textarea></div>'+
+      (x.type!=="Sub-task" ? '<h3>Sub-tasks ('+subs.length+')</h3><div>'+(subs.map(function(s){
+          return '<div class="subtask-row" data-sub="'+s.key+'"><span class="type-ic t-Sub-task">S</span><span class="key'+(s.status==="Done"?" done":"")+'">'+s.key+'</span><span style="flex:1">'+esc(s.title)+'</span><span class="status-pill '+statusClass(s.status)+'">'+esc(s.status)+'</span>'+avatar(s.assignee)+'</div>';
+        }).join("")||'<p class="hint">No sub-tasks yet.</p>')+'<button class="btn small" id="drAddSub">+ Add sub-task</button></div>' : "")+
+      '<h3 style="margin-top:16px">Comments ('+(x.comments||[]).length+')</h3><div id="drComments">'+
+        (x.comments||[]).map(function(c){ return '<div class="comment"><div class="ch">'+avatar(c.by)+'<b style="color:var(--ink-2)">'+esc(pname(c.by))+'</b><span>'+esc(c.when)+'</span></div>'+esc(c.text)+'</div>'; }).join("")+
+      '</div><div class="field" style="margin-top:8px"><textarea id="drNewComment" placeholder="Add a comment…" style="min-height:52px"></textarea></div>'+
+      '<button class="btn small" id="drCommentBtn">Comment</button>'+
+    '</div><div><div class="sidebox">'+
+      '<div class="field"><label>Status</label><select id="drStatus">'+p.columns.map(function(c){return '<option'+(c===x.status?" selected":"")+'>'+esc(c)+'</option>';}).join("")+'</select></div>'+
+      '<div class="field"><label>Assignee</label><select id="drAssignee"><option value="">Unassigned</option>'+PEOPLE.map(function(pp){return '<option value="'+pp.id+'"'+(x.assignee===pp.id?" selected":"")+'>'+esc(pp.name)+'</option>';}).join("")+'</select></div>'+
+      '<div class="field"><label>Reporter</label><input type="text" value="'+esc(pname(x.reporter))+'" disabled></div>'+
+      '<div class="field"><label>Priority</label><select id="drPriority">'+["Highest","High","Medium","Low","Lowest"].map(function(pr){return '<option'+(x.priority===pr?" selected":"")+'>'+pr+'</option>';}).join("")+'</select></div>'+
+      '<div class="field"><label>Story points</label><input type="number" id="drPoints" min="0" max="100" value="'+x.points+'"></div>'+
+      '<div class="field"><label>Sprint</label><select id="drSprint"></select></div>'+
+      '<div class="field"><label>Labels</label><input type="text" id="drLabels" value="'+esc((x.labels||[]).join(", "))+'"><p class="fh">Comma separated</p></div>'+
+      '<button class="btn primary" id="drSave" style="width:100%">Save changes</button>'+
+    '</div></div></div>';
+  fillSprintOptions($("drSprint"), x.project, x.sprint||"");
+  $("drSprint").value=x.sprint||"";
+  $("drawerWrap").classList.add("open");
+  $("drClose").addEventListener("click",closeDrawer);
+  if(parent) $("drParent").addEventListener("click",function(e){ e.preventDefault(); openIssue(parent.key); });
+  $("drawerEl").querySelectorAll("[data-sub]").forEach(function(r){ r.addEventListener("click",function(){ openIssue(r.getAttribute("data-sub")); }); });
+  var addSub=$("drAddSub");
+  if(addSub) addSub.addEventListener("click",function(){
+    closeDrawer(); openCreate({ project:x.project });
+    $("ciType").value="Sub-task"; $("ciParentWrap").style.display="";
+    syncCreateFields(x.project); $("ciParent").value=x.key;
+  });
+  $("drCommentBtn").addEventListener("click",function(){
+    var t=$("drNewComment").value.trim(); if(!t) return;
+    x.comments=x.comments||[]; x.comments.push({by:state.acting, when:"just now", text:t});
+    logActivity("commented on <b>"+x.key+"</b>"); openIssue(key); toast("Comment added");
+  });
+  $("drSave").addEventListener("click",function(){
+    var ns=$("drStatus").value;
+    x.desc=$("drDesc").value; x.assignee=$("drAssignee").value; x.priority=$("drPriority").value;
+    x.points=parseInt($("drPoints").value,10)||0; x.sprint=$("drSprint").value||null;
+    x.labels=$("drLabels").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
+    if(ns!==x.status){ var old=x.status; x.status=ns; logActivity("moved <b>"+x.key+"</b> from "+old+" to "+ns); }
+    else logActivity("updated <b>"+x.key+"</b>");
+    closeDrawer(); toast(x.key+" saved"); render();
+  });
+  $("drDelete").addEventListener("click",function(){
+    if(drawerKey && confirmDelete(x)) { /* handled inside */ }
+  });
+}
+function confirmDelete(x){
+  ISSUES=ISSUES.filter(function(i){ return i.key!==x.key && i.parent!==x.key; });
+  logActivity("deleted <b>"+x.key+"</b>"); closeDrawer(); toast(x.key+" deleted"); render(); return true;
+}
+function closeDrawer(){ $("drawerWrap").classList.remove("open"); drawerKey=null; }
+$("drawerScrim").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ closeDrawer(); $("createOverlay").classList.remove("open"); } });
+
+/* ================= Wiring ================= */
+function buildChrome(){
+  $("projSwitch").innerHTML=Object.keys(PROJECTS).map(function(k){
+    var p=PROJECTS[k];
+    return '<button class="proj-btn'+(k===state.project?" active":"")+'" data-proj="'+k+'"><span class="pk">'+k+'</span><span><span class="pn">'+esc(p.full)+'</span><span class="pt">'+p.type+' · Board '+p.boardNo+'</span></span></button>';
+  }).join("");
+  $("projSwitch").querySelectorAll(".proj-btn").forEach(function(b){ b.addEventListener("click",function(){ setProject(b.getAttribute("data-proj")); }); });
+  var as=$("actingAs");
+  as.innerHTML=PEOPLE.map(function(pp){ return '<option value="'+pp.id+'"'+(pp.id===state.acting?" selected":"")+'>'+esc(pp.name)+'</option>'; }).join("");
+  as.addEventListener("change",function(){ state.acting=as.value; toast("Now acting as "+pname(state.acting)); render(); });
+  document.querySelectorAll(".navitem[data-view]").forEach(function(b){ b.addEventListener("click",function(){ setView(b.getAttribute("data-view")); }); });
+  $("btnCreateTop").addEventListener("click",function(){ openCreate({}); });
+  $("boardFilter").addEventListener("input",renderBoard);
+  $("boardAssignee").addEventListener("change",renderBoard);
+  $("quickSearch").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){ setView("search"); $("jqlInput").value=this.value; runJql(this.value); }
+  });
+  $("btnJql").addEventListener("click",function(){ runJql($("jqlInput").value); });
+  $("jqlInput").addEventListener("keydown",function(e){ if(e.key==="Enter") runJql(this.value); });
+  $("btnJqlClear").addEventListener("click",function(){ $("jqlInput").value=""; lastResults=null; renderSearch(null); });
+  var examples=['project = TD AND status = "IN QA"','priority = Highest','project = PRD AND type = Bug','assignee = yeasin','label ~ route-lock'];
+  $("jqlExamples").innerHTML=examples.map(function(x){return '<button type="button">'+esc(x)+'</button>';}).join("");
+  $("jqlExamples").querySelectorAll("button").forEach(function(b){ b.addEventListener("click",function(){ $("jqlInput").value=b.textContent; runJql(b.textContent); }); });
+  $("btnNewSprint").addEventListener("click",function(){
+    if(state.project!=="TD"){ $("sprintCreateHint").textContent="Switch to the TD (Scrum) project to create sprints — PRD runs Kanban without sprints."; return; }
+    var name=$("nsName").value.trim()||("Sprint "+state.sprintSeq);
+    var id="s"+Date.now();
+    SPRINTS.push({ id:id, project:"TD", name:name, goal:$("nsGoal").value.trim()||"—", start:$("nsStart").value||"2026-10-16", end:$("nsEnd").value||"2026-10-29", state:"planned" });
+    state.sprintSeq++; logActivity("created <b>"+esc(name)+"</b>"); toast(name+" created (planned)"); render();
+  });
+}
+buildChrome();
+setView("board");
+</script>
+</body>
+</html>
